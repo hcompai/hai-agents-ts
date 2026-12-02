@@ -233,10 +233,11 @@ vi.mock("mailparser", () => ({
 beforeEach(() => imap.reset());
 
 it("html to text surfaces hrefs and entities", () => {
-  const text = htmlToText('<style>.x{color:red}</style><p>Click <a href="https://x.test/verify?t=1">here</a>&nbsp;to verify</p>');
+  const text = htmlToText('<style>.x{color:red}</style ><script>hiddenCode = 123456</script\n><p>Click <a href="https://x.test/verify?t=1">here</a>&nbsp;to verify</p>');
   expect(text).toContain("https://x.test/verify?t=1");
   expect(text).toContain("to verify");
   expect(text).not.toContain("color:red");
+  expect(text).not.toContain("hiddenCode");
 });
 
 it("imap otp handler reads newest unread and marks seen", async () => {

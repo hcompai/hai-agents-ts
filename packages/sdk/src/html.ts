@@ -7,7 +7,8 @@ export function htmlToText(markup: string): string {
   const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
   return (
     markup
-      .replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, " ")
+      // Unlike Python's current regex, accept whitespace before the closing tag's `>` too.
+      .replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>/gi, " ")
       // Surface link targets: html mail hides the URL behind anchor text ("Click here").
       .replace(/<a\b[^>]*?href=["']([^"']+)["'][^>]*>/gi, " $1 ")
       .replace(/<[^>]+>/g, " ")
