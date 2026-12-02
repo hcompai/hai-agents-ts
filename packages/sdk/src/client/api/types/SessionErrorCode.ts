@@ -7,6 +7,7 @@ export const SessionErrorCode = {
     AnswerValidation: "answer_validation",
     Timeout: "timeout",
     InsufficientCredit: "insufficient_credit",
+    MalformedToolCall: "malformed_tool_call",
     Internal: "internal",
 } as const;
 export type SessionErrorCode = (typeof SessionErrorCode)[keyof typeof SessionErrorCode];

@@ -3,6 +3,7 @@
 import type * as HaiAgents from "../../../../api/index.js";
 import * as core from "../../../../core/index.js";
 import type * as serializers from "../../../index.js";
+import { BrowserAccessibilityMode } from "../../../types/BrowserAccessibilityMode.js";
 import { BrowserTextMode } from "../../../types/BrowserTextMode.js";
 import { DesktopShellMode } from "../../../types/DesktopShellMode.js";
 import { PatchEnvironmentModeVisual } from "../../../types/PatchEnvironmentModeVisual.js";
@@ -12,6 +13,7 @@ export const PatchEnvironmentMode: core.serialization.Schema<
     HaiAgents.PatchEnvironmentMode
 > = core.serialization
     .union("type", {
+        accessibility: BrowserAccessibilityMode,
         shell: DesktopShellMode,
         text: BrowserTextMode,
         visual: PatchEnvironmentModeVisual,
@@ -22,7 +24,15 @@ export const PatchEnvironmentMode: core.serialization.Schema<
     });
 
 export declare namespace PatchEnvironmentMode {
-    export type Raw = PatchEnvironmentMode.Shell | PatchEnvironmentMode.Text | PatchEnvironmentMode.Visual;
+    export type Raw =
+        | PatchEnvironmentMode.Accessibility
+        | PatchEnvironmentMode.Shell
+        | PatchEnvironmentMode.Text
+        | PatchEnvironmentMode.Visual;
+
+    export interface Accessibility extends BrowserAccessibilityMode.Raw {
+        type: "accessibility";
+    }
 
     export interface Shell extends DesktopShellMode.Raw {
         type: "shell";

@@ -5,9 +5,16 @@ import type * as HaiAgents from "../index.js";
 /**
  * How the agent perceives and drives the browser.
  */
-export type BrowserMode = HaiAgents.BrowserMode.Text | HaiAgents.BrowserMode.Visual;
+export type BrowserMode =
+    | HaiAgents.BrowserMode.Accessibility
+    | HaiAgents.BrowserMode.Text
+    | HaiAgents.BrowserMode.Visual;
 
 export namespace BrowserMode {
+    export interface Accessibility extends HaiAgents.BrowserAccessibilityMode {
+        type: "accessibility";
+    }
+
     export interface Text extends HaiAgents.BrowserTextMode {
         type: "text";
     }

@@ -11,6 +11,7 @@ export const SessionErrorCode: core.serialization.Schema<serializers.SessionErro
         "answer_validation",
         "timeout",
         "insufficient_credit",
+        "malformed_tool_call",
         "internal",
     ]);
 
@@ -21,5 +22,6 @@ export declare namespace SessionErrorCode {
         | "answer_validation"
         | "timeout"
         | "insufficient_credit"
+        | "malformed_tool_call"
         | "internal";
 }
