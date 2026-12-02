@@ -3,12 +3,14 @@
 import type * as HaiAgents from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { BrowserAccessibilityMode } from "./BrowserAccessibilityMode.js";
 import { BrowserTextMode } from "./BrowserTextMode.js";
 import { BrowserVisualMode } from "./BrowserVisualMode.js";
 
 export const BrowserMode: core.serialization.Schema<serializers.BrowserMode.Raw, HaiAgents.BrowserMode> =
     core.serialization
         .union("type", {
+            accessibility: BrowserAccessibilityMode,
             text: BrowserTextMode,
             visual: BrowserVisualMode,
         })
@@ -18,7 +20,11 @@ export const BrowserMode: core.serialization.Schema<serializers.BrowserMode.Raw,
         });
 
 export declare namespace BrowserMode {
-    export type Raw = BrowserMode.Text | BrowserMode.Visual;
+    export type Raw = BrowserMode.Accessibility | BrowserMode.Text | BrowserMode.Visual;
+
+    export interface Accessibility extends BrowserAccessibilityMode.Raw {
+        type: "accessibility";
+    }
 
     export interface Text extends BrowserTextMode.Raw {
         type: "text";

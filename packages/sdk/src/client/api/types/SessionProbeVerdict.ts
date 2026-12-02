@@ -6,7 +6,7 @@ import type * as HaiAgents from "../index.js";
  * What a completion probe says of a finished session's browser end state.
  */
 export interface SessionProbeVerdict {
-    /** `unjudged` when the probe cannot tell: no browser, no recorded end state, an end state it cannot read, or a session the agent did not end itself (cancelled, out of credit, or failed by our infrastructure). */
+    /** `unjudged` when the probe cannot tell: no browser, no recorded end state, an end state it cannot read, or a session the agent did not end itself (cancelled before it answered, out of credit, or failed by our infrastructure). */
     outcome: HaiAgents.SessionProbeVerdictOutcome;
     /** The probe's conditions the end state did not meet. */
     failed?: string[];

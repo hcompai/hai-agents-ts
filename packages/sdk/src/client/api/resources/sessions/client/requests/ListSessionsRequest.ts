@@ -30,4 +30,6 @@ export interface ListSessionsRequest {
     size?: number;
     /** Sort by field */
     sort?: HaiAgents.ListSessionsRequestSortItem | HaiAgents.ListSessionsRequestSortItem[];
+    /** Only sessions whose metadata has each given key set to the given value, e.g. `metadata[env]=prod&metadata[team]=search`. Matching is exact. */
+    metadata?: Record<string, string>;
 }

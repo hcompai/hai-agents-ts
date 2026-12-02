@@ -27,6 +27,7 @@ export const SessionRequest: core.serialization.ObjectSchema<serializers.Session
             "parent_session_id",
             core.serialization.string().optionalNullable(),
         ),
+        metadata: core.serialization.record(core.serialization.string(), core.serialization.unknown()).optional(),
         overrides: core.serialization.record(core.serialization.string(), core.serialization.unknown()).optional(),
     });
 
@@ -44,6 +45,7 @@ export declare namespace SessionRequest {
         queue?: boolean | null;
         group_id?: (string | null | undefined) | null;
         parent_session_id?: (string | null | undefined) | null;
+        metadata?: Record<string, unknown> | null;
         overrides?: Record<string, unknown> | null;
     }
 }

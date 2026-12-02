@@ -3,11 +3,13 @@
 import { AgentsClient } from "./api/resources/agents/client/Client.js";
 import { BrowserProfilesClient } from "./api/resources/browserProfiles/client/Client.js";
 import { EnvironmentsClient } from "./api/resources/environments/client/Client.js";
+import { MemoriesClient } from "./api/resources/memories/client/Client.js";
 import { QuotaClient } from "./api/resources/quota/client/Client.js";
 import { SchedulesClient } from "./api/resources/schedules/client/Client.js";
 import { SessionFilesClient } from "./api/resources/sessionFiles/client/Client.js";
 import { SessionsClient } from "./api/resources/sessions/client/Client.js";
 import { SkillsClient } from "./api/resources/skills/client/Client.js";
+import { UsageClient } from "./api/resources/usage/client/Client.js";
 import { VaultsClient } from "./api/resources/vaults/client/Client.js";
 import { WebhooksClient } from "./api/resources/webhooks/client/Client.js";
 import { WorkflowsClient } from "./api/resources/workflows/client/Client.js";
@@ -25,10 +27,12 @@ export class HaiAgentsClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<HaiAgentsClient.Options>;
     protected _sessions: SessionsClient | undefined;
     protected _sessionFiles: SessionFilesClient | undefined;
+    protected _memories: MemoriesClient | undefined;
     protected _skills: SkillsClient | undefined;
     protected _environments: EnvironmentsClient | undefined;
     protected _agents: AgentsClient | undefined;
     protected _webhooks: WebhooksClient | undefined;
+    protected _usage: UsageClient | undefined;
     protected _schedules: SchedulesClient | undefined;
     protected _workflows: WorkflowsClient | undefined;
     protected _browserProfiles: BrowserProfilesClient | undefined;
@@ -47,6 +51,10 @@ export class HaiAgentsClient {
         return (this._sessionFiles ??= new SessionFilesClient(this._options));
     }
 
+    public get memories(): MemoriesClient {
+        return (this._memories ??= new MemoriesClient(this._options));
+    }
+
     public get skills(): SkillsClient {
         return (this._skills ??= new SkillsClient(this._options));
     }
@@ -61,6 +69,10 @@ export class HaiAgentsClient {
 
     public get webhooks(): WebhooksClient {
         return (this._webhooks ??= new WebhooksClient(this._options));
+    }
+
+    public get usage(): UsageClient {
+        return (this._usage ??= new UsageClient(this._options));
     }
 
     public get schedules(): SchedulesClient {

@@ -1,4 +1,5 @@
 export type { CancelSessionRequest } from "./CancelSessionRequest.js";
+export type { CompactSessionRequest } from "./CompactSessionRequest.js";
 export type { CreateSessionRequest } from "./CreateSessionRequest.js";
 export type { ForceSessionAnswerRequest } from "./ForceSessionAnswerRequest.js";
 export type { GetSessionChangesRequest } from "./GetSessionChangesRequest.js";

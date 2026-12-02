@@ -4,6 +4,7 @@ import type { BaseClientOptions, BaseRequestOptions } from "../../../../BaseClie
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../core/headers.js";
 import * as core from "../../../../core/index.js";
+import { toJson } from "../../../../core/json.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
@@ -62,6 +63,7 @@ export class SessionsClient {
             page,
             size,
             sort,
+            metadata,
         } = request;
         const _queryParams: Record<string, unknown> = {
             owner:
@@ -120,6 +122,7 @@ export class SessionsClient {
                         omitUndefined: true,
                     })
                   : undefined,
+            metadata: metadata != null ? toJson(metadata) : undefined,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -1419,6 +1422,87 @@ export class SessionsClient {
     }
 
     /**
+     * Compact the session context without starting a turn.
+     *
+     * @param {HaiAgents.CompactSessionRequest} request
+     * @param {SessionsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link HaiAgents.UnprocessableEntityError}
+     *
+     * @example
+     *     await client.sessions.compactSession({
+     *         id: "id"
+     *     })
+     */
+    public compactSession(
+        request: HaiAgents.CompactSessionRequest,
+        requestOptions?: SessionsClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__compactSession(request, requestOptions));
+    }
+
+    private async __compactSession(
+        request: HaiAgents.CompactSessionRequest,
+        requestOptions?: SessionsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.HaiAgentsEnvironment.Eu,
+                `api/v2/sessions/${core.url.encodePathParam(id)}/compact`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 422:
+                    throw new HaiAgents.UnprocessableEntityError(
+                        serializers.ErrorResponse.parseOrThrow(_response.error.body, {
+                            unrecognizedObjectKeys: "passthrough",
+                            allowUnrecognizedUnionMembers: true,
+                            allowUnrecognizedEnumValues: true,
+                            skipValidation: true,
+                            breadcrumbsPrefix: ["response"],
+                        }),
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.HaiAgentsError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v2/sessions/{id}/compact",
+        );
+    }
+
+    /**
      * Ask the agent to emit a final answer on its next step.
      *
      * @param {HaiAgents.ForceSessionAnswerRequest} request
@@ -1709,7 +1793,8 @@ export class SessionsClient {
      * Judge a finished session's browser end state with a completion probe.
      *
      * The session must have been created with `capture_end_state`. Answers 409 with `Retry-After` while the session
-     * runs or its browser is still closing, which takes up to two minutes after the session ends.
+     * runs or its browser is still closing, which takes up to two minutes after the session ends. A session
+     * cancelled after it answered is judged, so cancel one that sits idle on its answer to have it judged.
      *
      * @param {HaiAgents.SessionProbeRequest} request
      * @param {SessionsClient.RequestOptions} requestOptions - Request-specific configuration.
