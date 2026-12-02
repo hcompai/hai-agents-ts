@@ -1,6 +1,6 @@
 {
   "name": "hai-agents",
-  "version": "1.5.4",
+  "version": "1.7.0",
   "description": "TypeScript SDK for H Company's Agents API: autonomous agents powered by Holo.",
   "keywords": [
     "agent",
@@ -58,7 +58,7 @@
     "esbuild": "^0.28.2",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0",
+    "vitest": "^5.1.1",
     "zod": "^4.6.7"
   }
 }

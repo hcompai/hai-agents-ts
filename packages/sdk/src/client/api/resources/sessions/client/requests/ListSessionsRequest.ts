@@ -20,10 +20,16 @@ export interface ListSessionsRequest {
     createdAfter?: Date | null;
     finishedBefore?: Date | null;
     finishedAfter?: Date | null;
+    /** true: only flagged sessions. false: only sessions that are not flagged. */
+    flagged?: boolean | null;
+    /** Only sessions flagged after this time. */
+    flaggedAfter?: Date | null;
     /** Page number (1-based) */
     page?: number;
     /** Number of items per page */
     size?: number;
     /** Sort by field */
     sort?: HaiAgents.ListSessionsRequestSortItem | HaiAgents.ListSessionsRequestSortItem[];
+    /** Only sessions whose metadata has each given key set to the given value, e.g. `metadata[env]=prod&metadata[team]=search`. Matching is exact. */
+    metadata?: Record<string, string>;
 }

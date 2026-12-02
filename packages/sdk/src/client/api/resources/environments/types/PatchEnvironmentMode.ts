@@ -3,11 +3,16 @@
 import type * as HaiAgents from "../../../index.js";
 
 export type PatchEnvironmentMode =
+    | HaiAgents.PatchEnvironmentMode.Accessibility
     | HaiAgents.PatchEnvironmentMode.Shell
     | HaiAgents.PatchEnvironmentMode.Text
     | HaiAgents.PatchEnvironmentMode.Visual;
 
 export namespace PatchEnvironmentMode {
+    export interface Accessibility extends HaiAgents.BrowserAccessibilityMode {
+        type: "accessibility";
+    }
+
     export interface Shell extends HaiAgents.DesktopShellMode {
         type: "shell";
     }
