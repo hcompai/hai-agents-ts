@@ -6,8 +6,8 @@ notes say what that means for anyone changing it.
 ## Mirroring hai-agents-python
 
 The Python SDK is the reference. A TypeScript file mirrors its Python counterpart: same file
-split, same names (camelCased), same constants, same error texts, same function order. Port,
-do not redesign.
+split, public names (camelCased), wire constants, behavior and function order. Error messages
+must describe the TypeScript API; do not copy Python-specific instructions. Port, do not redesign.
 
 Two exceptions are allowed: Node forces a difference (no sync I/O in the loop, `fetch` instead
 of httpx, one event loop), or a TypeScript idiom calls for one (a zod schema for a pydantic
