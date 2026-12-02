@@ -37,6 +37,7 @@ export * from "./BrowserProfileRead.js";
 export * from "./BrowserTextMode.js";
 export * from "./BrowserVisualMode.js";
 export * from "./CatalogRevisionRef.js";
+export * from "./ClientUsage.js";
 export * from "./ConnectedServer.js";
 export * from "./CronTiming.js";
 export * from "./CronTimingType.js";

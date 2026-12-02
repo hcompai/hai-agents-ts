@@ -3,6 +3,7 @@
 import type * as HaiAgents from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { ClientUsage } from "./ClientUsage.js";
 import { MemberUsage } from "./MemberUsage.js";
 import { UsageTotals } from "./UsageTotals.js";
 
@@ -13,6 +14,7 @@ export const MembersUsage: core.serialization.ObjectSchema<serializers.MembersUs
         client: core.serialization.string().nullable(),
         totals: UsageTotals,
         members: core.serialization.list(MemberUsage),
+        clients: core.serialization.list(ClientUsage),
     });
 
 export declare namespace MembersUsage {
@@ -22,5 +24,6 @@ export declare namespace MembersUsage {
         client?: string | null;
         totals: UsageTotals.Raw;
         members: MemberUsage.Raw[];
+        clients: ClientUsage.Raw[];
     }
 }

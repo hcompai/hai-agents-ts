@@ -24,7 +24,7 @@ export class UsageClient {
     }
 
     /**
-     * Usage of the current billing period: the caller's (``me``) or every member's (``members``, owners only).
+     * Usage of a billing period (``period`` 0 is the current one): the caller or, for owners, every member.
      *
      * @param {HaiAgents.GetUsageRequest} request
      * @param {UsageClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -47,7 +47,7 @@ export class UsageClient {
         request: HaiAgents.GetUsageRequest,
         requestOptions?: UsageClient.RequestOptions,
     ): Promise<core.WithRawResponse<HaiAgents.GetUsageResponse>> {
-        const { scope, client } = request;
+        const { scope, client, period } = request;
         const _queryParams: Record<string, unknown> = {
             scope: serializers.GetUsageRequestScope.jsonOrThrow(scope, {
                 unrecognizedObjectKeys: "passthrough",
@@ -56,6 +56,7 @@ export class UsageClient {
                 omitUndefined: true,
             }),
             client,
+            period,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
