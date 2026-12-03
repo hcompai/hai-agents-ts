@@ -3,7 +3,7 @@
 import type * as HaiAgents from "../index.js";
 
 /**
- * The caller's own usage in the current billing period.
+ * The caller's own usage in a billing period.
  */
 export interface MyUsage {
     windowStart: Date;
@@ -11,4 +11,5 @@ export interface MyUsage {
     client: string | null;
     totals: HaiAgents.UsageTotals;
     daily: HaiAgents.UsageDay[];
+    clients: HaiAgents.ClientUsage[];
 }

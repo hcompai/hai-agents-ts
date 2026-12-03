@@ -11,4 +11,5 @@ import type * as HaiAgents from "../../../../index.js";
 export interface GetUsageRequest {
     scope: HaiAgents.GetUsageRequestScope;
     client?: string | null;
+    period?: number;
 }
