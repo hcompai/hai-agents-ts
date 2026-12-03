@@ -39,8 +39,19 @@ jobs:
         with:
           node-version: 24
 
+      # Draft releases may contain hand-picked changes or a coordinated minor bump.
+      # create-pull-request rebuilds release/next from main and would overwrite them.
+      - name: Check for a draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          held="$(gh pr list --head release/next --state open --json isDraft --jq '.[0].isDraft // false')"
+          echo "held=$held" >> "$GITHUB_OUTPUT"
+
       - name: Plan
         id: plan
+        if: steps.draft.outputs.held != 'true'
         run: |
           version="$(node scripts/release.mjs current)"
           if ! git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
@@ -62,7 +73,7 @@ jobs:
         run: gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${GITHUB_SHA}" --silent
 
       - name: Close the stale release PR
-        if: steps.plan.outputs.action != 'stage'
+        if: steps.plan.outputs.action == 'release' || steps.plan.outputs.action == 'none'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
