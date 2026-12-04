@@ -6,7 +6,8 @@ export type UpdateEnvironmentRequestBody =
     | HaiAgents.UpdateEnvironmentRequestBody.Web
     | HaiAgents.UpdateEnvironmentRequestBody.Desktop
     | HaiAgents.UpdateEnvironmentRequestBody.Android
-    | HaiAgents.UpdateEnvironmentRequestBody.Workstation;
+    | HaiAgents.UpdateEnvironmentRequestBody.Workstation
+    | HaiAgents.UpdateEnvironmentRequestBody.DesktopSidecar;
 
 export namespace UpdateEnvironmentRequestBody {
     export interface Web extends HaiAgents.Browser {
@@ -23,5 +24,9 @@ export namespace UpdateEnvironmentRequestBody {
 
     export interface Workstation extends HaiAgents.Workstation {
         kind: "workstation";
+    }
+
+    export interface DesktopSidecar extends HaiAgents.DesktopSidecar {
+        kind: "desktop_sidecar";
     }
 }

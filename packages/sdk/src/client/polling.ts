@@ -452,11 +452,36 @@ async function recoverPendingToolCalls(client: HaiAgentsClient, id: string): Pro
 }
 
 /** Custom tools plus the calls already claimed; a handle shares one across its waits and streams. */
+/**
+ * Results run but not yet posted, per step and call: a retry after a failed post re-sends them instead of running the
+ * tool again. A handle shares one across every dispatch it builds, a wait's own `tools` included.
+ */
+class UnpostedResults {
+  private readonly results = new Map<string, ToolResultPayload>();
+
+  get(stretch: number | null, call: PendingToolCall): ToolResultPayload | undefined {
+    return this.results.get(JSON.stringify([stretch, callKey(call)]));
+  }
+
+  keep(stretch: number | null, call: PendingToolCall, result: ToolResultPayload): void {
+    this.results.set(JSON.stringify([stretch, callKey(call)]), result);
+  }
+
+  posted(stretch: number | null, calls: readonly PendingToolCall[]): void {
+    for (const call of calls) {
+      this.results.delete(JSON.stringify([stretch, callKey(call)]));
+    }
+  }
+}
+
 class ToolDispatch {
   readonly toolsByName: ReadonlyMap<string, Tool>;
   private readonly claimed = new Set<string>();
 
-  constructor(tools: readonly Tool[]) {
+  constructor(
+    tools: readonly Tool[],
+    readonly unposted: UnpostedResults = new UnpostedResults(),
+  ) {
     this.toolsByName = new Map(asTools(tools).map((t) => [t.name, t]));
   }
 
@@ -477,8 +502,8 @@ class ToolDispatch {
   }
 }
 
-function toolDispatch(tools: readonly Tool[] | undefined): ToolDispatch | undefined {
-  return tools !== undefined && tools.length > 0 ? new ToolDispatch(tools) : undefined;
+function toolDispatch(tools: readonly Tool[] | undefined, unposted?: UnpostedResults): ToolDispatch | undefined {
+  return tools !== undefined && tools.length > 0 ? new ToolDispatch(tools, unposted) : undefined;
 }
 
 /** Only a short page proves the cursor reached the live tip; without a positive `limit` no page is full. */
@@ -505,8 +530,17 @@ async function answerToolCalls(
   const calls = dispatch.claim(advertised);
   if (calls.length > 0) {
     try {
-      const results = await Promise.all(calls.map((call) => executeToolCall(dispatch.toolsByName, call)));
+      const results = await Promise.all(
+        calls.map(async (call) => {
+          const kept = dispatch.unposted.get(advertised.stretch, call);
+          if (kept !== undefined) return kept;
+          const result = await executeToolCall(dispatch.toolsByName, call);
+          dispatch.unposted.keep(advertised.stretch, call, result);
+          return result;
+        }),
+      );
       await postToolResults(client, id, results);
+      dispatch.unposted.posted(advertised.stretch, calls);
     } catch (error) {
       dispatch.release(advertised.stretch, calls);
       throw error;
@@ -777,6 +811,7 @@ async function* indexedStream(
 /** A created session bound to its client: object-oriented sugar over the polling helpers. */
 export class SessionHandle<TAnswer = SessionChanges["answer"]> {
   private readonly dispatch: ToolDispatch | undefined;
+  private readonly unposted = new UnpostedResults();
   private readonly decisions = new Decisions();
   private nextFromIndex = 0;
 
@@ -786,7 +821,7 @@ export class SessionHandle<TAnswer = SessionChanges["answer"]> {
     private readonly answerSchema?: AnswerSchema<TAnswer>,
     tools?: readonly Tool[],
   ) {
-    this.dispatch = toolDispatch(tools);
+    this.dispatch = toolDispatch(tools, this.unposted);
   }
 
   get(): Promise<Session> {
@@ -871,6 +906,6 @@ export class SessionHandle<TAnswer = SessionChanges["answer"]> {
   }
 
   private dispatchFor(tools: readonly Tool[] | undefined): ToolDispatch | undefined {
-    return tools === undefined ? this.dispatch : toolDispatch(tools);
+    return tools === undefined ? this.dispatch : toolDispatch(tools, this.unposted);
   }
 }

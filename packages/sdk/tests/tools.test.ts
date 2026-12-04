@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { HaiAgentsClient } from "../src/client/Client.js";
 import type { SessionChanges, TrajectoryStatus } from "../src/client/api/index.js";
-import { attachToolDefinitions, waitForSession } from "../src/client/polling.js";
+import { attachToolDefinitions, SessionHandle, waitForSession } from "../src/client/polling.js";
 import { asTools, tool, toolDefinition } from "../src/client/tools.js";
 
 const add = tool({
@@ -215,5 +215,48 @@ describe("waitForSession tool dispatch", () => {
     await expect(waitForSession(client, { id: "s1", tools: [add], includeEvents: false })).rejects.toThrow(
       /includeEvents/,
     );
+  });
+});
+
+describe("SessionHandle result retry", () => {
+  it("re-posts a result after a failed post instead of running the tool again", async () => {
+    let runs = 0;
+    const write = tool({
+      name: "write",
+      description: "Record one write.",
+      inputSchema: { type: "object", properties: {} },
+      fn: () => ++runs,
+    });
+    const awaiting = { status: "awaiting_tool_results" as const, changes: { newEvents: [awaitingEvent([{ id: "c1", tool_name: "write" }])] } };
+    const posts: unknown[] = [];
+    const statuses = ["awaiting_tool_results", "awaiting_tool_results", "completed"];
+    let served = false;
+    const client = {
+      sessions: {
+        // Each status read ends a poll; the awaiting events are served once per poll.
+        getSessionChanges: async () => {
+          const events = served ? [] : awaiting.changes.newEvents;
+          served = true;
+          return { newEvents: events, answer: null } as unknown as SessionChanges;
+        },
+        getSessionStatus: async () => {
+          served = false;
+          return { status: statuses.shift() ?? "completed" };
+        },
+      },
+      fetch: async (_input: unknown, init?: { body?: string }) => {
+        posts.push(JSON.parse(init?.body ?? "null"));
+        // The first post fails; the next one lands.
+        return new Response("", { status: posts.length === 1 ? 503 : 200 });
+      },
+    } as unknown as HaiAgentsClient;
+    const handle = new SessionHandle(client, "s1", undefined, [write]);
+
+    await expect(handle.waitForCompletion({ waitForSeconds: 0 })).rejects.toThrow(/HTTP 503/);
+    await handle.waitForCompletion({ waitForSeconds: 0 });
+
+    expect(runs).toBe(1);
+    expect(posts).toHaveLength(2);
+    expect(posts[1]).toEqual(posts[0]);
   });
 });

@@ -6,6 +6,7 @@ import type * as serializers from "../../../index.js";
 import { Android } from "../../../types/Android.js";
 import { Browser } from "../../../types/Browser.js";
 import { Desktop } from "../../../types/Desktop.js";
+import { DesktopSidecar } from "../../../types/DesktopSidecar.js";
 import { Workstation } from "../../../types/Workstation.js";
 
 export const CreateEnvironmentRequestBody: core.serialization.Schema<
@@ -17,6 +18,7 @@ export const CreateEnvironmentRequestBody: core.serialization.Schema<
         desktop: Desktop,
         android: Android,
         workstation: Workstation,
+        desktop_sidecar: DesktopSidecar,
     })
     .transform<HaiAgents.CreateEnvironmentRequestBody>({
         transform: (value) => value,
@@ -28,7 +30,8 @@ export declare namespace CreateEnvironmentRequestBody {
         | CreateEnvironmentRequestBody.Web
         | CreateEnvironmentRequestBody.Desktop
         | CreateEnvironmentRequestBody.Android
-        | CreateEnvironmentRequestBody.Workstation;
+        | CreateEnvironmentRequestBody.Workstation
+        | CreateEnvironmentRequestBody.DesktopSidecar;
 
     export interface Web extends Browser.Raw {
         kind: "web";
@@ -44,5 +47,9 @@ export declare namespace CreateEnvironmentRequestBody {
 
     export interface Workstation extends Workstation.Raw {
         kind: "workstation";
+    }
+
+    export interface DesktopSidecar extends DesktopSidecar.Raw {
+        kind: "desktop_sidecar";
     }
 }

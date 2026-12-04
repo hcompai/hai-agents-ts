@@ -22,7 +22,6 @@ export interface PatchEnvironment {
     sessionId?: string | null;
     mode?: HaiAgents.PatchEnvironmentMode;
     lazy?: boolean;
-    /** Seconds to wait after each page action. */
     settleS?: number;
     /** Id of a vault config to bind to this browser, letting the agent sign in to sites with secrets resolved from the vault. The vault must belong to the caller's organization. Omit to run without secret access. */
     vaultId?: string | null;
@@ -40,4 +39,6 @@ export interface PatchEnvironment {
     image?: string | null;
     /** Which disk a cloud workstation runs on. Omit to let the stage decide: the caller's default volume where the workstation is persistent by default, a fresh machine elsewhere. Ignored when session_id attaches to an existing session. */
     storage?: HaiAgents.WorkstationStorage | null;
+    /** Id Agent Environments gave the machine when its sidecar registered. A session is opened on it for the run and closed when the run ends. The environment must belong to the caller's organization. */
+    environmentId?: string;
 }

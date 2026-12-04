@@ -5,6 +5,7 @@ import type * as HaiAgents from "../index.js";
 export type Environment =
     | HaiAgents.Environment.Android
     | HaiAgents.Environment.Desktop
+    | HaiAgents.Environment.DesktopSidecar
     | HaiAgents.Environment.Web
     | HaiAgents.Environment.Workstation;
 
@@ -15,6 +16,10 @@ export namespace Environment {
 
     export interface Desktop extends HaiAgents.Desktop {
         kind: "desktop";
+    }
+
+    export interface DesktopSidecar extends HaiAgents.DesktopSidecar {
+        kind: "desktop_sidecar";
     }
 
     export interface Web extends HaiAgents.Browser {

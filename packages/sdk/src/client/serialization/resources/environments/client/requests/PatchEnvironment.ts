@@ -34,6 +34,7 @@ export const PatchEnvironment: core.serialization.Schema<
     ),
     image: core.serialization.string().optionalNullable(),
     storage: WorkstationStorage.optionalNullable(),
+    environmentId: core.serialization.property("environment_id", core.serialization.string().optional()),
 });
 
 export declare namespace PatchEnvironment {
@@ -52,5 +53,6 @@ export declare namespace PatchEnvironment {
         screenshot_max_width?: (number | null | undefined) | null;
         image?: (string | null | undefined) | null;
         storage?: (WorkstationStorage.Raw | null | undefined) | null;
+        environment_id?: string | null;
     }
 }

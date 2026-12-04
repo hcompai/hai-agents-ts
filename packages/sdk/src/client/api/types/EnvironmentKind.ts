@@ -6,5 +6,6 @@ export const EnvironmentKind = {
     Desktop: "desktop",
     Android: "android",
     Workstation: "workstation",
+    DesktopSidecar: "desktop_sidecar",
 } as const;
 export type EnvironmentKind = (typeof EnvironmentKind)[keyof typeof EnvironmentKind];
