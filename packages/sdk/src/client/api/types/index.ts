@@ -47,6 +47,7 @@ export * from "./DesktopMode.js";
 export * from "./DesktopShellMode.js";
 export * from "./DesktopShellModeCommandApproval.js";
 export * from "./DesktopShellModeSandbox.js";
+export * from "./DesktopSidecar.js";
 export * from "./DesktopVisualMode.js";
 export * from "./DetailErrorResponse.js";
 export * from "./Environment.js";

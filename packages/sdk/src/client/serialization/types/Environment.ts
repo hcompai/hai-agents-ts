@@ -6,6 +6,7 @@ import type * as serializers from "../index.js";
 import { Android } from "./Android.js";
 import { Browser } from "./Browser.js";
 import { Desktop } from "./Desktop.js";
+import { DesktopSidecar } from "./DesktopSidecar.js";
 import { Workstation } from "./Workstation.js";
 
 export const Environment: core.serialization.Schema<serializers.Environment.Raw, HaiAgents.Environment> =
@@ -13,6 +14,7 @@ export const Environment: core.serialization.Schema<serializers.Environment.Raw,
         .union("kind", {
             android: Android,
             desktop: Desktop,
+            desktop_sidecar: DesktopSidecar,
             web: Browser,
             workstation: Workstation,
         })
@@ -22,7 +24,12 @@ export const Environment: core.serialization.Schema<serializers.Environment.Raw,
         });
 
 export declare namespace Environment {
-    export type Raw = Environment.Android | Environment.Desktop | Environment.Web | Environment.Workstation;
+    export type Raw =
+        | Environment.Android
+        | Environment.Desktop
+        | Environment.DesktopSidecar
+        | Environment.Web
+        | Environment.Workstation;
 
     export interface Android extends Android.Raw {
         kind: "android";
@@ -30,6 +37,10 @@ export declare namespace Environment {
 
     export interface Desktop extends Desktop.Raw {
         kind: "desktop";
+    }
+
+    export interface DesktopSidecar extends DesktopSidecar.Raw {
+        kind: "desktop_sidecar";
     }
 
     export interface Web extends Browser.Raw {
