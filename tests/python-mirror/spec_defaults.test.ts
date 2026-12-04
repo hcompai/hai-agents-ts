@@ -27,6 +27,7 @@ const SPEC = JSON.parse(fs.readFileSync(path.join(SDK_ROOT, "openapi.json"), "ut
 const MINIMAL_KWARGS: Record<string, Record<string, unknown>> = {
   Browser: { id: "browser" },
   Desktop: { id: "desktop" },
+  DesktopSidecar: { environmentId: "workstation", id: "desktop" },
   Android: { id: "phone" },
   OnePasswordConfig: { opVaultId: "vault_1" },
   ToolResultEvent: { toolReq: { toolName: "click" }, result: "ok" },
