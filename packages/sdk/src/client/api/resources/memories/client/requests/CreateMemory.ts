@@ -12,6 +12,6 @@ export interface CreateMemory {
     namespace: string;
     key: string;
     value: string;
-    /** Minutes after the last write before this memory is deleted. Null keeps it until an explicit delete. Omit the field to use the caller's data_retention_days; when none is set, the memory is kept. */
+    /** Minutes after the last write before this memory is deleted. Null or omitted keeps it until an explicit delete. */
     deleteAfterMin?: number | null;
 }

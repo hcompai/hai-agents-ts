@@ -10,6 +10,6 @@
 export interface UpdateMemory {
     id: string;
     value: string;
-    /** Minutes after this update before the memory is deleted. Omit to use the caller's data_retention_days; when none is set, the memory is kept. Null keeps the memory until an explicit delete. */
+    /** Minutes after this update before the memory is deleted. Null or omitted keeps the memory until an explicit delete. */
     deleteAfterMin?: number | null;
 }
