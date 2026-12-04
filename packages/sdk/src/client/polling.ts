@@ -451,10 +451,14 @@ async function recoverPendingToolCalls(client: HaiAgentsClient, id: string): Pro
   return replayed;
 }
 
-/** Custom tools plus the calls already claimed; a handle shares one across its waits and streams. */
+/**
+ * Custom tools, the calls already claimed, and the results not yet posted; a handle shares
+ * one across its waits and streams.
+ */
 class ToolDispatch {
   readonly toolsByName: ReadonlyMap<string, Tool>;
   private readonly claimed = new Set<string>();
+  private readonly unposted = new Map<string, ToolResultPayload>();
 
   constructor(tools: readonly Tool[]) {
     this.toolsByName = new Map(asTools(tools).map((t) => [t.name, t]));
@@ -462,19 +466,40 @@ class ToolDispatch {
 
   /** Return the advertised calls no loop has claimed yet, claiming them. */
   claim(advertised: Advertised): PendingToolCall[] {
-    const key = (call: PendingToolCall) => JSON.stringify([advertised.stretch, callKey(call)]);
-    const fresh = advertised.calls.filter((call) => !this.claimed.has(key(call)));
+    const fresh = advertised.calls.filter((call) => !this.claimed.has(stepKey(advertised.stretch, call)));
     for (const call of fresh) {
-      this.claimed.add(key(call));
+      this.claimed.add(stepKey(advertised.stretch, call));
     }
     return fresh;
   }
 
-  release(stretch: number | null, calls: readonly PendingToolCall[]): void {
+  /** Run `call`, or reuse its result from an earlier run whose post failed, so a retry never runs the tool twice. */
+  async result(stretch: number | null, call: PendingToolCall): Promise<ToolResultPayload> {
+    const key = stepKey(stretch, call);
+    let result = this.unposted.get(key);
+    if (result === undefined) {
+      result = await executeToolCall(this.toolsByName, call);
+      this.unposted.set(key, result);
+    }
+    return result;
+  }
+
+  posted(stretch: number | null, calls: readonly PendingToolCall[]): void {
     for (const call of calls) {
-      this.claimed.delete(JSON.stringify([stretch, callKey(call)]));
+      this.unposted.delete(stepKey(stretch, call));
     }
   }
+
+  release(stretch: number | null, calls: readonly PendingToolCall[]): void {
+    for (const call of calls) {
+      this.claimed.delete(stepKey(stretch, call));
+    }
+  }
+}
+
+/** Identifies one call of one step: a reused call id in a later step is another call. */
+function stepKey(stretch: number | null, call: PendingToolCall): string {
+  return JSON.stringify([stretch, callKey(call)]);
 }
 
 function toolDispatch(tools: readonly Tool[] | undefined): ToolDispatch | undefined {
@@ -505,8 +530,9 @@ async function answerToolCalls(
   const calls = dispatch.claim(advertised);
   if (calls.length > 0) {
     try {
-      const results = await Promise.all(calls.map((call) => executeToolCall(dispatch.toolsByName, call)));
+      const results = await Promise.all(calls.map((call) => dispatch.result(advertised.stretch, call)));
       await postToolResults(client, id, results);
+      dispatch.posted(advertised.stretch, calls);
     } catch (error) {
       dispatch.release(advertised.stretch, calls);
       throw error;
