@@ -15,10 +15,13 @@ export function join(base: string, ...segments: string[]): string {
             return joinPath(base, ...segments);
         }
 
-        const lastSegment = segments[segments.length - 1];
-        const shouldPreserveTrailingSlash = lastSegment?.endsWith("/");
+        // Fern assigns the whole segment to url.pathname, which percent-encodes a query or
+        // fragment ("?" becomes "%3F"); split them off the last segment and set them apart.
+        const { path: lastPath, query, hash } = splitQueryAndHash(segments[segments.length - 1] ?? "");
+        const pathSegments = [...segments.slice(0, -1), lastPath];
+        const shouldPreserveTrailingSlash = lastPath.endsWith("/");
 
-        for (const segment of segments) {
+        for (const segment of pathSegments) {
             const cleanSegment = trimSlashes(segment);
             if (cleanSegment) {
                 url.pathname = joinPathSegments(url.pathname, cleanSegment);
@@ -28,11 +31,28 @@ export function join(base: string, ...segments: string[]): string {
         if (shouldPreserveTrailingSlash && !url.pathname.endsWith("/")) {
             url.pathname += "/";
         }
+        if (query) {
+            url.search = query;
+        }
+        if (hash) {
+            url.hash = hash;
+        }
 
         return url.toString();
     }
 
     return joinPath(base, ...segments);
+}
+
+function splitQueryAndHash(segment: string): { path: string; query: string; hash: string } {
+    const hashStart = segment.indexOf("#");
+    const hash = hashStart === -1 ? "" : segment.slice(hashStart);
+    const beforeHash = hashStart === -1 ? segment : segment.slice(0, hashStart);
+    const queryStart = beforeHash.indexOf("?");
+    if (queryStart === -1) {
+        return { path: beforeHash, query: "", hash };
+    }
+    return { path: beforeHash.slice(0, queryStart), query: beforeHash.slice(queryStart), hash };
 }
 
 function joinPath(base: string, ...segments: string[]): string {
