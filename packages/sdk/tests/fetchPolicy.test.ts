@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { HaiAgentsClient, HaiAgentsError, HaiAgentsTimeoutError } from "../src/index.js";
+import { join } from "../src/client/core/url/join.js";
 
 // The fetch layer decides what a caller sees on a bad day: which failures are re-sent,
 // what an error reads like, and whether a timeout is recognisable as one.
@@ -81,5 +82,19 @@ describe("errors", () => {
     });
     const error = await client.sessions.getSessionStatus({ id: "s1" }, { timeoutInSeconds: 0.01 }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(HaiAgentsTimeoutError);
+  });
+});
+
+describe("passthrough fetch", () => {
+  it("keeps the query and fragment of a relative path out of the encoded path", async () => {
+    const { client, calls } = clientReplying([{ status: 200, body: "{}" }]);
+    await client.fetch("/api/v1/s?y=1#frag");
+    expect(calls.map((c) => c.url)).toEqual(["https://api.test/api/v1/s?y=1#frag"]);
+  });
+
+  it("joins a path with a query or fragment onto a base with a path", () => {
+    expect(join("https://h/x", "/api/v1/s?y=1")).toBe("https://h/x/api/v1/s?y=1");
+    expect(join("https://h/x", "/api/v1/s#frag")).toBe("https://h/x/api/v1/s#frag");
+    expect(join("https://h/x", "/api/v1/s/?y=1")).toBe("https://h/x/api/v1/s/?y=1");
   });
 });
