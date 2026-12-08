@@ -5,6 +5,7 @@ import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 import { ClientUsage } from "./ClientUsage.js";
 import { MemberUsage } from "./MemberUsage.js";
+import { UsageSources } from "./UsageSources.js";
 import { UsageTotals } from "./UsageTotals.js";
 
 export const MembersUsage: core.serialization.ObjectSchema<serializers.MembersUsage.Raw, HaiAgents.MembersUsage> =
@@ -15,6 +16,7 @@ export const MembersUsage: core.serialization.ObjectSchema<serializers.MembersUs
         totals: UsageTotals,
         members: core.serialization.list(MemberUsage),
         clients: core.serialization.list(ClientUsage),
+        sources: UsageSources.optionalNullable(),
     });
 
 export declare namespace MembersUsage {
@@ -25,5 +27,6 @@ export declare namespace MembersUsage {
         totals: UsageTotals.Raw;
         members: MemberUsage.Raw[];
         clients: ClientUsage.Raw[];
+        sources?: (UsageSources.Raw | null | undefined) | null;
     }
 }

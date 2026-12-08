@@ -3,6 +3,7 @@
 import type * as HaiAgents from "../../api/index.js";
 import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
+import { UsageTotals } from "./UsageTotals.js";
 
 export const MemberUsage: core.serialization.ObjectSchema<serializers.MemberUsage.Raw, HaiAgents.MemberUsage> =
     core.serialization.object({
@@ -10,6 +11,7 @@ export const MemberUsage: core.serialization.ObjectSchema<serializers.MemberUsag
         tokens: core.serialization.number(),
         costUsdEstimate: core.serialization.property("cost_usd_estimate", core.serialization.number()),
         userId: core.serialization.property("user_id", core.serialization.string()),
+        modelsApi: core.serialization.property("models_api", UsageTotals.optionalNullable()),
     });
 
 export declare namespace MemberUsage {
@@ -18,5 +20,6 @@ export declare namespace MemberUsage {
         tokens: number;
         cost_usd_estimate: number;
         user_id: string;
+        models_api?: (UsageTotals.Raw | null | undefined) | null;
     }
 }

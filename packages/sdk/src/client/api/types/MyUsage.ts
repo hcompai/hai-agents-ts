@@ -12,4 +12,5 @@ export interface MyUsage {
     totals: HaiAgents.UsageTotals;
     daily: HaiAgents.UsageDay[];
     clients: HaiAgents.ClientUsage[];
+    sources?: HaiAgents.UsageSources | null;
 }
