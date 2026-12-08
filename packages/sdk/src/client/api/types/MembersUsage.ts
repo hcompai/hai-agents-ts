@@ -12,4 +12,5 @@ export interface MembersUsage {
     totals: HaiAgents.UsageTotals;
     members: HaiAgents.MemberUsage[];
     clients: HaiAgents.ClientUsage[];
+    sources?: HaiAgents.UsageSources | null;
 }
