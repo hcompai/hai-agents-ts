@@ -22,6 +22,7 @@ export const SessionSummary: core.serialization.ObjectSchema<serializers.Session
         lastActivityAt: core.serialization.property("last_activity_at", core.serialization.date().optionalNullable()),
         anonymizedAt: core.serialization.property("anonymized_at", core.serialization.date().optionalNullable()),
         flag: SessionFlag.optionalNullable(),
+        metadata: core.serialization.record(core.serialization.string(), core.serialization.string()).optional(),
     });
 
 export declare namespace SessionSummary {
@@ -39,5 +40,6 @@ export declare namespace SessionSummary {
         last_activity_at?: (string | null | undefined) | null;
         anonymized_at?: (string | null | undefined) | null;
         flag?: (SessionFlag.Raw | null | undefined) | null;
+        metadata?: Record<string, string> | null;
     }
 }

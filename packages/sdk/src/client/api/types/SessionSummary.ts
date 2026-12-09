@@ -25,4 +25,6 @@ export interface SessionSummary {
     anonymizedAt?: Date | null;
     /** Set while the session is flagged for attention. */
     flag?: HaiAgents.SessionFlag | null;
+    /** The session's metadata: the request's own keys, plus ``workflow_type`` when it was stamped. A Temporal activity's sessions carry ``workflow_id``, ``workflow_run_id`` and ``activity_id``; its retries reuse the same session. */
+    metadata?: Record<string, string>;
 }
