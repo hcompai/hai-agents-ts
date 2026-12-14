@@ -6,9 +6,11 @@ export type { GetSessionChangesRequest } from "./GetSessionChangesRequest.js";
 export type { GetSessionProjectRequest } from "./GetSessionProjectRequest.js";
 export type { GetSessionRequest } from "./GetSessionRequest.js";
 export type { GetSessionResourceRequest } from "./GetSessionResourceRequest.js";
+export type { GetSessionSharingRequest } from "./GetSessionSharingRequest.js";
 export type { GetSessionStatusRequest } from "./GetSessionStatusRequest.js";
 export type { ListSessionEventsRequest } from "./ListSessionEventsRequest.js";
 export type { ListSessionsRequest } from "./ListSessionsRequest.js";
+export type { ListSharedSessionsRequest } from "./ListSharedSessionsRequest.js";
 export type { PauseSessionRequest } from "./PauseSessionRequest.js";
 export type { ResumeSessionRequest } from "./ResumeSessionRequest.js";
 export type { SendSessionMessagesRequest } from "./SendSessionMessagesRequest.js";
@@ -21,3 +23,4 @@ export type { SubmitEventFeedbackRequest } from "./SubmitEventFeedbackRequest.js
 export type { SubmitSessionFeedbackRequest } from "./SubmitSessionFeedbackRequest.js";
 export type { UnflagSessionRequest } from "./UnflagSessionRequest.js";
 export type { UnshareSessionRequest } from "./UnshareSessionRequest.js";
+export type { UpdateSessionSharing } from "./UpdateSessionSharing.js";

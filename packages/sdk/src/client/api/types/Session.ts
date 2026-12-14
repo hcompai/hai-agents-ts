@@ -20,6 +20,12 @@ export interface Session {
     latestAnswer?: unknown;
     /** The agent-envs session hosting the agent's environment, as the environment last reported it. Null until the environment starts (a lazy one at the agent's first call to it). Shown to the session's owner and organization only. */
     runner?: HaiAgents.Runner | null;
+    /** Whether anyone with the share link can read the session. */
+    isPublic?: boolean;
+    /** Whether the members of the session's organization can read it from the session's project. */
+    sharedWithOrg?: boolean;
+    /** What the caller may do with the session. ``creator``: they created it, and may also change who it is shared with. ``write``: they may send messages, pause, cancel, re-run, flag and give feedback. ``read``: they read it only because it is public or shared with them. */
+    viewerAccess?: HaiAgents.SessionViewerAccess;
     createdAt: Date;
     startedAt?: Date | null;
     finishedAt?: Date | null;
