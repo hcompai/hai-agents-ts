@@ -7,6 +7,7 @@ import { DependencyRevisions } from "./DependencyRevisions.js";
 import { Runner } from "./Runner.js";
 import { SessionRequest } from "./SessionRequest.js";
 import { SessionStatus } from "./SessionStatus.js";
+import { SessionViewerAccess } from "./SessionViewerAccess.js";
 
 export const Session: core.serialization.ObjectSchema<serializers.Session.Raw, HaiAgents.Session> =
     core.serialization.object({
@@ -21,6 +22,9 @@ export const Session: core.serialization.ObjectSchema<serializers.Session.Raw, H
         agentViewUrl: core.serialization.property("agent_view_url", core.serialization.string().optionalNullable()),
         latestAnswer: core.serialization.property("latest_answer", core.serialization.unknown().optional()),
         runner: Runner.optionalNullable(),
+        isPublic: core.serialization.property("is_public", core.serialization.boolean().optional()),
+        sharedWithOrg: core.serialization.property("shared_with_org", core.serialization.boolean().optional()),
+        viewerAccess: core.serialization.property("viewer_access", SessionViewerAccess.optional()),
         createdAt: core.serialization.property("created_at", core.serialization.date()),
         startedAt: core.serialization.property("started_at", core.serialization.date().optionalNullable()),
         finishedAt: core.serialization.property("finished_at", core.serialization.date().optionalNullable()),
@@ -36,6 +40,9 @@ export declare namespace Session {
         agent_view_url?: (string | null | undefined) | null;
         latest_answer?: unknown | null;
         runner?: (Runner.Raw | null | undefined) | null;
+        is_public?: boolean | null;
+        shared_with_org?: boolean | null;
+        viewer_access?: SessionViewerAccess.Raw | null;
         created_at: string;
         started_at?: (string | null | undefined) | null;
         finished_at?: (string | null | undefined) | null;
