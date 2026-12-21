@@ -46,10 +46,19 @@ export class SkillsClient {
         request: HaiAgents.ListSkillsRequest = {},
         requestOptions?: SkillsClient.RequestOptions,
     ): Promise<core.WithRawResponse<HaiAgents.PageSkill>> {
-        const { name, search, page, size, sort } = request;
+        const { name, search, owner, page, size, sort } = request;
         const _queryParams: Record<string, unknown> = {
             name,
             search,
+            owner:
+                owner !== undefined
+                    ? serializers.ListSkillsRequestOwner.jsonOrThrow(owner, {
+                          unrecognizedObjectKeys: "passthrough",
+                          allowUnrecognizedUnionMembers: true,
+                          allowUnrecognizedEnumValues: true,
+                          omitUndefined: true,
+                      })
+                    : undefined,
             page,
             size,
             sort: Array.isArray(sort)

@@ -3,13 +3,18 @@
 import type * as HaiAgents from "../index.js";
 
 /**
- * An agent spec with its current revision number and creator, as listed by ``GET /v2/agents?include=revision``.
+ * An agent spec with its revision number, creator and dates, as listed by ``GET /v2/agents?include=revision``.
  *
- * Only listed, never accepted as a body: ``revision`` and ``created_by`` are not part of the spec.
+ * Only listed, never accepted as a body: ``revision``, ``created_by``, ``created_at`` and ``updated_at``
+ * are not part of the spec.
  */
 export interface AgentWithRevision extends HaiAgents.Agent {
     /** Current revision number of the agent, as its ``ETag`` carries it. */
     revision: number;
     /** User who created the agent. Only they, or an organization owner (any member once the organization lets members see each other's sessions), can change it. Null on reserved ``h/`` agents. */
     createdBy?: string | null;
+    /** When the agent was created. */
+    createdAt?: Date | null;
+    /** When the agent was last changed. */
+    updatedAt?: Date | null;
 }

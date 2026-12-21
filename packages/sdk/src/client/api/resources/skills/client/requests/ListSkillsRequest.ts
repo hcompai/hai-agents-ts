@@ -11,6 +11,8 @@ export interface ListSkillsRequest {
     name?: string | null;
     /** Case-insensitive match on skill name or description. */
     search?: string | null;
+    /** ``me``: only what the caller created. ``organization``: everything in the caller's organization. Both leave out the reserved ``h/`` entries. Omitted, the list is unfiltered. */
+    owner?: HaiAgents.ListSkillsRequestOwner | null;
     /** Page number (1-based) */
     page?: number;
     /** Number of items per page */

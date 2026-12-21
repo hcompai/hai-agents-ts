@@ -45,7 +45,7 @@ export class EnvironmentsClient {
         request: HaiAgents.ListEnvironmentsRequest = {},
         requestOptions?: EnvironmentsClient.RequestOptions,
     ): Promise<core.WithRawResponse<HaiAgents.EnvironmentPage>> {
-        const { id, kind, search, page, size, sort } = request;
+        const { id, kind, search, owner, page, size, sort } = request;
         const _queryParams: Record<string, unknown> = {
             id,
             kind:
@@ -58,6 +58,15 @@ export class EnvironmentsClient {
                       })
                     : undefined,
             search,
+            owner:
+                owner !== undefined
+                    ? serializers.ListEnvironmentsRequestOwner.jsonOrThrow(owner, {
+                          unrecognizedObjectKeys: "passthrough",
+                          allowUnrecognizedUnionMembers: true,
+                          allowUnrecognizedEnumValues: true,
+                          omitUndefined: true,
+                      })
+                    : undefined,
             page,
             size,
             sort: Array.isArray(sort)

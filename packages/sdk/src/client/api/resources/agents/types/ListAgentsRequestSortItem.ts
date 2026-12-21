@@ -3,6 +3,8 @@
 export const ListAgentsRequestSortItem = {
     CreatedAtAsc: "created_at",
     CreatedAtDesc: "-created_at",
+    UpdatedAtAsc: "updated_at",
+    UpdatedAtDesc: "-updated_at",
     AgentNameAsc: "agent_name",
     AgentNameDesc: "-agent_name",
 } as const;

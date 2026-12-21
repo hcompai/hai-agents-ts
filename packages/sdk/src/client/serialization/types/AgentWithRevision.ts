@@ -11,6 +11,8 @@ export const AgentWithRevision: core.serialization.ObjectSchema<
     .object({
         revision: core.serialization.number(),
         createdBy: core.serialization.property("created_by", core.serialization.string().optionalNullable()),
+        createdAt: core.serialization.property("created_at", core.serialization.date().optionalNullable()),
+        updatedAt: core.serialization.property("updated_at", core.serialization.date().optionalNullable()),
     })
     .extend(core.serialization.lazyObject(() => serializers.Agent));
 
@@ -18,5 +20,7 @@ export declare namespace AgentWithRevision {
     export interface Raw extends serializers.Agent.Raw {
         revision: number;
         created_by?: (string | null | undefined) | null;
+        created_at?: (string | null | undefined) | null;
+        updated_at?: (string | null | undefined) | null;
     }
 }

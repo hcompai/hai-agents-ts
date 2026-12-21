@@ -7,8 +7,8 @@ import type * as serializers from "../../../index.js";
 export const ListAgentsRequestSortItem: core.serialization.Schema<
     serializers.ListAgentsRequestSortItem.Raw,
     HaiAgents.ListAgentsRequestSortItem
-> = core.serialization.enum_(["created_at", "-created_at", "agent_name", "-agent_name"]);
+> = core.serialization.enum_(["created_at", "-created_at", "updated_at", "-updated_at", "agent_name", "-agent_name"]);
 
 export declare namespace ListAgentsRequestSortItem {
-    export type Raw = "created_at" | "-created_at" | "agent_name" | "-agent_name";
+    export type Raw = "created_at" | "-created_at" | "updated_at" | "-updated_at" | "agent_name" | "-agent_name";
 }

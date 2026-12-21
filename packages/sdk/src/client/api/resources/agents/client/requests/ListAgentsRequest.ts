@@ -13,7 +13,9 @@ export interface ListAgentsRequest {
     search?: string | null;
     /** ``true``: reserved ``h/`` agents only. ``false``: org agents only. */
     reserved?: boolean | null;
-    /** ``revision``: each item is an ``AgentWithRevision``, the spec plus the agent's current ``revision`` number. Omitted, items are plain ``Agent`` specs. */
+    /** ``me``: only what the caller created. ``organization``: everything in the caller's organization. Both leave out the reserved ``h/`` entries. Omitted, the list is unfiltered. */
+    owner?: HaiAgents.ListAgentsRequestOwner | null;
+    /** ``revision``: each item is an ``AgentWithRevision``, the spec plus the agent's current ``revision`` number, its creator and its dates. Omitted, items are plain ``Agent`` specs. */
     include?: HaiAgents.ListAgentsRequestInclude | null;
     /** Page number (1-based) */
     page?: number;
