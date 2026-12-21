@@ -3,6 +3,8 @@
 export const ListSkillsRequestSortItem = {
     CreatedAtAsc: "created_at",
     CreatedAtDesc: "-created_at",
+    UpdatedAtAsc: "updated_at",
+    UpdatedAtDesc: "-updated_at",
     NameAsc: "name",
     NameDesc: "-name",
 } as const;

@@ -3,6 +3,8 @@
 export const ListEnvironmentsRequestSortItem = {
     CreatedAtAsc: "created_at",
     CreatedAtDesc: "-created_at",
+    UpdatedAtAsc: "updated_at",
+    UpdatedAtDesc: "-updated_at",
     IdAsc: "id",
     IdDesc: "-id",
 } as const;

@@ -13,6 +13,8 @@ export interface ListEnvironmentsRequest {
     kind?: HaiAgents.EnvironmentKind | null;
     /** Case-insensitive match on environment id or description. */
     search?: string | null;
+    /** ``me``: only what the caller created. ``organization``: everything in the caller's organization. Both leave out the reserved ``h/`` entries. Omitted, the list is unfiltered. */
+    owner?: HaiAgents.ListEnvironmentsRequestOwner | null;
     /** Page number (1-based) */
     page?: number;
     /** Number of items per page */

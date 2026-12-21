@@ -132,11 +132,20 @@ export class AgentsClient {
         request: HaiAgents.ListAgentsRequest = {},
         requestOptions?: AgentsClient.RequestOptions,
     ): Promise<core.WithRawResponse<HaiAgents.PageAgent>> {
-        const { agentName, search, reserved, include, page, size, sort } = request;
+        const { agentName, search, reserved, owner, include, page, size, sort } = request;
         const _queryParams: Record<string, unknown> = {
             agent_name: agentName,
             search,
             reserved,
+            owner:
+                owner !== undefined
+                    ? serializers.ListAgentsRequestOwner.jsonOrThrow(owner, {
+                          unrecognizedObjectKeys: "passthrough",
+                          allowUnrecognizedUnionMembers: true,
+                          allowUnrecognizedEnumValues: true,
+                          omitUndefined: true,
+                      })
+                    : undefined,
             include:
                 include !== undefined
                     ? serializers.ListAgentsRequestInclude.jsonOrThrow(include, {
